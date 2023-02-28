@@ -1,0 +1,13 @@
+﻿# Default ignored files
+/shelf/
+/workspace.xml
+# Rider ignored files
+/contentModel.xml
+/projectSettingsUpdater.xml
+/.idea.Malko-3Dvisuals-Labs.iml
+/modules.xml
+# Datasource local storage ignored files
+/../../../../../../../../:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\.idea\.idea.Malko-3Dvisuals-Labs\.idea/dataSources/
+/dataSources.local.xml
+# Editor-based HTTP Client requests
+/httpRequests/

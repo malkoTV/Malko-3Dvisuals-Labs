@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lab1", "Lab1\Lab1.csproj", "{B5CE2170-A246-45C1-9FDC-F2A559EF375F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GraphicsLibrary", "GraphicsLibrary\GraphicsLibrary.csproj", "{213071C6-22B8-4A31-B4D9-3AA45061C16C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B5CE2170-A246-45C1-9FDC-F2A559EF375F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B5CE2170-A246-45C1-9FDC-F2A559EF375F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B5CE2170-A246-45C1-9FDC-F2A559EF375F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B5CE2170-A246-45C1-9FDC-F2A559EF375F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{213071C6-22B8-4A31-B4D9-3AA45061C16C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{213071C6-22B8-4A31-B4D9-3AA45061C16C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{213071C6-22B8-4A31-B4D9-3AA45061C16C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{213071C6-22B8-4A31-B4D9-3AA45061C16C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

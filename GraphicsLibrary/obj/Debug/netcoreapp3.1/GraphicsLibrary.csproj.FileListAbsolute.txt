@@ -1,0 +1,9 @@
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\GraphicsLibrary\bin\Debug\netcoreapp3.1\GraphicsLibrary.deps.json
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\GraphicsLibrary\bin\Debug\netcoreapp3.1\GraphicsLibrary.dll
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\GraphicsLibrary\bin\Debug\netcoreapp3.1\GraphicsLibrary.pdb
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\GraphicsLibrary\obj\Debug\netcoreapp3.1\GraphicsLibrary.AssemblyInfoInputs.cache
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\GraphicsLibrary\obj\Debug\netcoreapp3.1\GraphicsLibrary.AssemblyInfo.cs
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\GraphicsLibrary\obj\Debug\netcoreapp3.1\GraphicsLibrary.csproj.CoreCompileInputs.cache
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\GraphicsLibrary\obj\Debug\netcoreapp3.1\GraphicsLibrary.dll
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\GraphicsLibrary\obj\Debug\netcoreapp3.1\GraphicsLibrary.pdb
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\GraphicsLibrary\obj\Debug\netcoreapp3.1\GraphicsLibrary.csprojAssemblyReference.cache
