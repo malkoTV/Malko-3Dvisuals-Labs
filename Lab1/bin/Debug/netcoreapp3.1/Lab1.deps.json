@@ -166,6 +166,14 @@
           }
         }
       },
+      "StbImageSharp/2.27.13": {
+        "runtime": {
+          "lib/netstandard2.0/StbImageSharp.dll": {
+            "assemblyVersion": "2.27.13.0",
+            "fileVersion": "2.27.13.0"
+          }
+        }
+      },
       "System.Runtime.CompilerServices.Unsafe/5.0.0": {
         "runtime": {
           "lib/netcoreapp2.0/System.Runtime.CompilerServices.Unsafe.dll": {
@@ -176,7 +184,8 @@
       },
       "GraphicsLibrary/1.0.0": {
         "dependencies": {
-          "OpenTK": "4.7.4"
+          "OpenTK": "4.7.4",
+          "StbImageSharp": "2.27.13"
         },
         "runtime": {
           "GraphicsLibrary.dll": {}
@@ -273,6 +282,13 @@
       "sha512": "sha512-6/2SiGRm89LCeHeS7eohV0ZaOtwAw1MuQ3ZHpo0GaQgizASuH3shyfmkDoVMhAen2RzJGqdQngAQ42Vcp///ig==",
       "path": "opentk.winforms/4.0.0-pre.5",
       "hashPath": "opentk.winforms.4.0.0-pre.5.nupkg.sha512"
+    },
+    "StbImageSharp/2.27.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-tHnP2RHgFzWbOS96UqvRO/LYU1WmpMT1bKiig45we+rpaXacBr11Fq2IBF+MqlgyLyNXxRz18E66qr4R9YlSbg==",
+      "path": "stbimagesharp/2.27.13",
+      "hashPath": "stbimagesharp.2.27.13.nupkg.sha512"
     },
     "System.Runtime.CompilerServices.Unsafe/5.0.0": {
       "type": "package",

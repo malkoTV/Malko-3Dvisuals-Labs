@@ -96,6 +96,7 @@ namespace Malko_3Dvisuals_Labs
             this.dP.Minimum = new decimal(new int[] {100, 0, 0, -2147483648});
             this.dP.Name = "dP";
             this.dP.Size = new System.Drawing.Size(60, 21);
+            this.dP.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
             this.dP.TabIndex = 66;
             this.dP.Minimum = 2;
             this.dP.Maximum = 100;
@@ -106,6 +107,7 @@ namespace Malko_3Dvisuals_Labs
             this.eldp.Location = new System.Drawing.Point(1200, 15);
             this.eldp.Name = "eldp";
             this.eldp.Size = new System.Drawing.Size(62, 22);
+            this.eldp.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
             this.eldp.TabIndex = 68;
             this.eldp.Text = "Planes";
             this.eldp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -115,6 +117,7 @@ namespace Malko_3Dvisuals_Labs
             this.checkBox1.Location = new System.Drawing.Point(1300, 15);
             this.checkBox1.Name = "checkBox1";
             this.checkBox1.Size = new System.Drawing.Size(104, 24);
+            this.checkBox1.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
             this.checkBox1.TabIndex = 62;
             this.checkBox1.Text = "normals";
             this.checkBox1.UseVisualStyleBackColor = true;
@@ -281,7 +284,7 @@ namespace Malko_3Dvisuals_Labs
             this.Controls.Add(this.dP);
             this.Controls.Add(this.checkBox1);
             Name = "Form1";
-            Text = "Lab1";
+            Text = "Lab3";
             
             ((System.ComponentModel.ISupportInitialize) (this.dZ)).EndInit();
             ((System.ComponentModel.ISupportInitialize) (this.dY)).EndInit();

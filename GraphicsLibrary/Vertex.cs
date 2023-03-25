@@ -8,6 +8,7 @@ namespace GraphicsLibrary
     {
         private float[] coordinates = new float[4];
         public Color4 color;
+        public Vector3 normal;
 
         public float x
         {

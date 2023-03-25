@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <RootNamespace>Malko_3Dvisuals_Labs</RootNamespace>
+        <UseWindowsForms>true</UseWindowsForms>
+        <TargetFramework>netcoreapp3.1</TargetFramework>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="OpenTK" Version="4.7.4" />
+      <PackageReference Include="OpenTK.WinForms" Version="4.0.0-pre.5" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\GraphicsLibrary\GraphicsLibrary.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Reference Include="OpenTK.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null">
+        <HintPath>bin\Debug\netcoreapp3.1\OpenTK.Core.dll</HintPath>
+      </Reference>
+      <Reference Include="OpenTK.WinForms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null">
+        <HintPath>bin\Debug\netcoreapp3.1\OpenTK.WinForms.dll</HintPath>
+      </Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Resources" />
+    </ItemGroup>
+
+</Project>

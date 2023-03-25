@@ -27,7 +27,7 @@ namespace GraphicsLibrary
             CreatePlanes(2);
         }
         
-        public override void Draw(bool normals = false, bool points = false)
+        public override void Draw(bool normals = false, bool points = false, Shader shader = null)
         {
             base.Draw(normals, points);
             /*

@@ -111,7 +111,7 @@ namespace Malko_3Dvisuals_Labs
             GL.MatrixMode(MatrixMode.Projection);
             GL.LoadMatrix(ref projection);
         }
-
+        
         private void glControl_Paint(object sender, PaintEventArgs e)
         {
             Render();

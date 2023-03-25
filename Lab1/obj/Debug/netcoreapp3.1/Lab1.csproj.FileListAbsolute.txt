@@ -32,3 +32,4 @@ C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\Lab1\bin\Debug\netcoreapp3.
 C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\Lab1\obj\Debug\netcoreapp3.1\Malko_3Dvisuals_Labs.Form1.resources
 C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\Lab1\obj\Debug\netcoreapp3.1\Lab1.csproj.GenerateResource.cache
 C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\Lab1\obj\Debug\netcoreapp3.1\Lab1.csprojAssemblyReference.cache
+C:\zFiles\University\3D Visuals\Malko-3Dvisuals-Labs\Lab1\bin\Debug\netcoreapp3.1\StbImageSharp.dll

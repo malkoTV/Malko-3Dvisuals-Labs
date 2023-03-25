@@ -44,6 +44,10 @@
             "OpenTK": {
               "target": "Package",
               "version": "[4.7.4, )"
+            },
+            "StbImageSharp": {
+              "target": "Package",
+              "version": "[2.27.13, )"
             }
           },
           "imports": [

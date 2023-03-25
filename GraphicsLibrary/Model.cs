@@ -5,11 +5,18 @@ namespace GraphicsLibrary
     public class Model
     {
         private HashSet<Mesh> meshes = new HashSet<Mesh>();
+        //todo maybe don't need this;
+        private HashSet<Vertex> vertices = new HashSet<Vertex>();
         public static int colorIdx = 0;
 
         public void AddMesh(Mesh mesh)
         {
             meshes.Add(mesh);
+
+            foreach (var v in mesh.basis)
+            {
+                //vertices.Add(v);
+            }
         }
 
         public void Draw(bool normals = false, bool points = false)

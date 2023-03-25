@@ -13,10 +13,11 @@ namespace GraphicsLibrary
 
         private int rank = 3;
         public Vertex[,] basis;
-        public Dictionary<Vector3, List<Vector3>> normals = new Dictionary<Vector3, List<Vector3>>();
+        public Dictionary<Vertex, List<Vector3>> normals = new Dictionary<Vertex, List<Vector3>>();
+        public Dictionary<Vertex, Vector3> normalsVertex = new Dictionary<Vertex, Vector3>();
         
         private int planesCount;
-        public Vector3[,] points;
+        public Vertex[,] points;
 
         public static void Initialize()
         {
@@ -41,18 +42,67 @@ namespace GraphicsLibrary
             CreatePlanes();
         }
 
+        public Vector3[,] GetPoints()
+        {
+            Vector3[,] result = new Vector3[rank, rank];
+
+            for (int i = 0; i < rank; i++)
+            {
+                for (int j = 0; j < rank; j++)
+                {
+                    result[i, j] = (Vector3) points[i, j];
+                }
+            }
+
+            return result;
+        }
+
+        public Vector3[,] GetIndices()
+        {
+            Vector3[,] indices = new Vector3[rank, rank];
+
+            int N = rank * rank;
+            
+            int[,] result = new int[N,3];
+            int k = 0;
+
+            for (int i = 0; i < rank - 1; i++)
+            {
+                for (int j = 0; j < rank - 1; j++)
+                {
+                    /*
+                    Vertex v0 = points[i, j];
+                    Vertex v1 = points[i, j + 1];
+                    Vertex v2 = points[i + 1, j + 1];
+                    Vertex v3 = points[i + 1, j];*/
+
+                    result[k, 0] = i + j + N;
+                    result[k, 1] = i + (j + 1) + N;
+                    result[k, 2] = (i + 1) + j + N;
+                    k++;
+                    
+                    result[k, 0] = (i + 1) + (j + 1) + N;
+                    result[k, 1] = i + (j + 1) + N;
+                    result[k, 2] = (i + 1) + j + N;
+                    k++;
+                }
+            }
+
+            return indices;
+        }
+        
         public void CreatePlanes(int k = 2)
         {
             if (k < 2)
             {
-                points = new Vector3[0, 0];
+                points = new Vertex[0, 0];
                 return;
             }
             
             planesCount = k;
 
             int size = k + 1;
-            points = new Vector3[size, size];
+            points = new Vertex[size, size];
 
             float eps = 1f / k;
                 
@@ -72,7 +122,7 @@ namespace GraphicsLibrary
             CalculateNormals();
         }
 
-        private Vector3 BezierFormula(float u, float v)
+        private Vertex BezierFormula(float u, float v)
         {
             Matrix3 basisX = new Matrix3(
                 new Vector3(basis[0,0].x, basis[0,1].x, basis[0,2].x),
@@ -119,12 +169,13 @@ namespace GraphicsLibrary
             res.Y = basisY.M11;
             res.Z = basisZ.M11;
             
-            return res;
+            return (Vertex)res;
         }
         
         private void CalculateNormals()
         {
             normals.Clear();
+            normalsVertex.Clear();
             
             foreach (var v in points)
             {
@@ -138,21 +189,20 @@ namespace GraphicsLibrary
             {
                 for (int j = 0; j < m - 1; j++)
                 {
-                    Vector3 a = points[i, j];
-                    Vector3 b = points[i, j + 1];
-                    Vector3 c = points[i + 1, j + 1];
-                    Vector3 d = points[i + 1, j];
+                    Vertex a = points[i, j];
+                    Vertex b = points[i, j + 1];
+                    Vertex c = points[i + 1, j + 1];
+                    Vertex d = points[i + 1, j];
                 
                     var dir1 = Vector3.Cross((Vector3)(a - b), (Vector3)(c - b));
                     var norm1 = Vector3.Normalize(dir1);
                 
                     var dir2 = Vector3.Cross((Vector3)(c - d), (Vector3)(a - d));
-                    //var dir2 = Vector3.Cross((Vector3)(d - a), (Vector3)(c - a));
                     var norm2 = Vector3.Normalize(dir2);
 
                     var norm = (norm1 + norm2) / 2.0f;
 
-                    List<Vector3> vs = new List<Vector3>();
+                    List<Vertex> vs = new List<Vertex>();
                     vs.Add(a);
                     vs.Add(b);
                     vs.Add(c);
@@ -163,6 +213,20 @@ namespace GraphicsLibrary
                         normals[v].Add(norm);
                     }
                 }
+            }
+
+            foreach (var pair in normals)
+            {
+                Vector3 sum = Vector3.Zero;
+                
+                foreach (var v in pair.Value)
+                {
+                    sum += v;
+                }
+
+                Vector3 avg = sum / pair.Value.Count;
+                normalsVertex.Add(pair.Key, avg);
+                pair.Key.normal = avg;
             }
         }
 
@@ -186,7 +250,7 @@ namespace GraphicsLibrary
             CreatePlanes(planesCount);
         }
         
-        public virtual void Draw(bool normals = false, bool points = false)
+        public virtual void Draw(bool normals = false, bool points = false, Shader shader = null)
         {
             //DrawSolid();
             if(normals) DrawNormals();
@@ -196,11 +260,11 @@ namespace GraphicsLibrary
             }
             else
             {
-                DrawPlanes();
+                DrawPlanes(shader);
             }
         }
 
-        protected void DrawPlanes()
+        protected void DrawPlanes(Shader shader)
         {
             GL.Begin(PrimitiveType.Quads);
 
@@ -211,18 +275,31 @@ namespace GraphicsLibrary
             {
                 for (int j = 0; j < m - 1; j++)
                 {
-                    Vector3 v0 = points[i, j];
-                    Vector3 v1 = points[i, j + 1];
-                    Vector3 v2 = points[i + 1, j + 1];
-                    Vector3 v3 = points[i + 1, j];
+                    Vertex v0 = points[i, j];
+                    Vertex v1 = points[i, j + 1];
+                    Vertex v2 = points[i + 1, j + 1];
+                    Vertex v3 = points[i + 1, j];
                     
-                    GL.Color4(colors[Model.colorIdx % colors.Count]);
-                    Model.colorIdx++;
+                    //GL.Color4(colors[Model.colorIdx % colors.Count]);
+                    //Model.colorIdx++;
+                    GL.Color4(Color.Lavender);
+
+                    Vector3 avgNormal = (v0.normal + v1.normal)
+                                  + (v2.normal + v3.normal)
+                                  / 4f;
+
+                    Matrix4 matrix4 = new Matrix4();
+                    matrix4.Column0 = new Vector4(v0.x, v0.y, v0.z, v0.w);
+                    matrix4.Column1 = new Vector4(v1.x, v1.y, v1.z, v1.w);
+                    matrix4.Column2 = new Vector4(v2.x, v2.y, v2.z, v2.w);
+                    matrix4.Column3 = new Vector4(v3.x, v3.y, v3.z, v3.w);
                     
-                    GL.Vertex3(v0.X, v0.Y, v0.Z);
-                    GL.Vertex3(v1.X, v1.Y, v1.Z);
-                    GL.Vertex3(v2.X, v2.Y, v2.Z);
-                    GL.Vertex3(v3.X, v3.Y, v3.Z);
+                    GL.Normal3(avgNormal);
+                    
+                    GL.Vertex3(v0.x, v0.y, v0.z);
+                    GL.Vertex3(v1.x, v1.y, v1.z);
+                    GL.Vertex3(v2.x, v2.y, v2.z);
+                    GL.Vertex3(v3.x, v3.y, v3.z);
                 }
             }
 
@@ -236,20 +313,18 @@ namespace GraphicsLibrary
 
             float length = 1f;
 
-            foreach (var pair in normals)
+            foreach (var pair in normalsVertex)
             {
                 var v = pair.Key;
-
-                foreach (var n in normals[v])
-                {
-                    //second point of our line representing the normal direction
-                    var v2x = v.X + n.X * length;
-                    var v2y = v.Y + n.Y * length;
-                    var v2z = v.Z + n.Z * length;
+                var n = normalsVertex[v];
                 
-                    GL.Vertex3(v.X, v.Y, v.Z);
-                    GL.Vertex3(v2x, v2y, v2z);
-                }
+                //second point of our line representing the normal direction
+                var v2x = v.x + n.X * length;
+                var v2y = v.y + n.Y * length;
+                var v2z = v.z + n.Z * length;
+                
+                GL.Vertex3(v.x, v.y, v.z);
+                GL.Vertex3(v2x, v2y, v2z);
             }
 
             GL.End();
@@ -262,7 +337,7 @@ namespace GraphicsLibrary
             
             foreach (var pt in points)
             {
-                GL.Vertex3(pt.X, pt.Y, pt.Z);
+                GL.Vertex3(pt.x, pt.y, pt.z);
             }
 
             GL.End();
