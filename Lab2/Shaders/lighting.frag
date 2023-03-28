@@ -5,7 +5,7 @@ struct Material {
     sampler2D specular;
     float     shininess;
 };
-//This light structure is pretty much the same as the one from the last few parts of the tutorials
+
 struct Light {
     vec3 position;
     vec3 color;
@@ -34,8 +34,7 @@ in vec2 TexCoords;
 
 void main()
 {
-
-    //ambient
+    //ambient - Ia * ka
     vec3 ambient = light.ambient * light.color * vec3(texture(material.diffuse, TexCoords));
 
     //diffuse 
@@ -50,12 +49,11 @@ void main()
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
     vec3 specular = light.specular * light.color * spec * vec3(texture(material.specular, TexCoords));
     
-    //attenuation
-    //The attenuation is the term we use when talking about how dim the light gets over distance
+    //attenuation - dim the light gets over distance
     float distance    = length(light.position - FragPos);
-    //This formula is the so called attenuation formula used to calculate the attenuation
     float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));
-    //To apply the attenuation simply multiply it into each of the elements
+    
+    //apply attenuation
     ambient  *= attenuation;
     diffuse  *= attenuation;
     specular *= attenuation;

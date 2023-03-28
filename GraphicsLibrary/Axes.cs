@@ -9,16 +9,18 @@ namespace GraphicsLibrary
         public Vertex[] Y = new Vertex[2];
         public Vertex[] Z = new Vertex[2];
 
+        private int l = 15;
+
         public Axes()
         {
-            X[0] = new Vertex(-10, 0, 0);
-            X[1] = new Vertex(10, 0, 0);
+            X[0] = new Vertex(-l, 0, 0);
+            X[1] = new Vertex(l, 0, 0);
             
-            Y[0] = new Vertex(0, -10, 0);
-            Y[1] = new Vertex(0, 10, 0);
+            Y[0] = new Vertex(0, -l, 0);
+            Y[1] = new Vertex(0, l, 0);
             
-            Z[0] = new Vertex(0, 0, -10);
-            Z[1] = new Vertex(0, 0, 10);
+            Z[0] = new Vertex(0, 0, -l);
+            Z[1] = new Vertex(0, 0, l);
         }
         
         public void Draw()

@@ -10,6 +10,7 @@ namespace GraphicsLibrary
         private float[] coordinates = new float[4];
         public Color4 color;
         public Vector3 normal = Vector3.Zero;
+        public Vector2 textCoord;
         public List<BezierPortion> meshes = new List<BezierPortion>();
 
         public float x

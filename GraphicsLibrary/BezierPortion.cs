@@ -13,10 +13,10 @@ namespace GraphicsLibrary
 
         private int rank = 3;
         public Vertex[,] basis;
-        public Dictionary<Vertex, List<Vector3>> normals = new Dictionary<Vertex, List<Vector3>>();
-        public Dictionary<Vertex, Vector3> normalsVertex = new Dictionary<Vertex, Vector3>();
+        //public Dictionary<Vertex, List<Vector3>> normals = new Dictionary<Vertex, List<Vector3>>();
+        //public Dictionary<Vertex, Vector3> normalsVertex = new Dictionary<Vertex, Vector3>();
         
-        private int planesCount;
+        public int planesCount;
         public Vertex[,] points;
 
         public float[] vertices;
@@ -48,7 +48,7 @@ namespace GraphicsLibrary
             
             CreatePlanes();
         }
-        
+
         public void CreatePlanes(int k = 2)
         {
             if (k < 2)
@@ -59,17 +59,27 @@ namespace GraphicsLibrary
             
             planesCount = k;
 
-            int size = k + 1;
-            points = new Vertex[size, size];
+            points = CalculatePoints(k);
+            //CreateVerticesTri(k);
+            //CreateVerticesQuad(k);
+        }
+
+        public Vertex[,] CalculatePoints(int k = 2, float uMax = 1f, float vMax = 1f)
+        {
+            int sizeN = (int)Math.Floor(uMax * k) + 1;
+            int sizeM = (int)Math.Floor(vMax * k) + 1;
+            
+            //todo size has to be not equal. it can be a rectangle
+            var points = new Vertex[sizeN, sizeM];
 
             float eps = 1f / k;
                 
             int n = 0;
                 
-            for (float i = 0; i < 1f + eps && n < size; i += eps)
+            for (float i = 0; i < uMax + eps && n < sizeN; i += eps)
             {
                 int m = 0;
-                for (float j = 0; j < 1f + eps && m < size; j += eps)
+                for (float j = 0; j < vMax + eps && m < sizeM; j += eps)
                 {
                     points[n, m] = BezierFormula(i, j);
                     //points[n, m] = BezierFormula(0, j);
@@ -78,19 +88,29 @@ namespace GraphicsLibrary
                 n++;
             }
 
-            points[0, 0] = basis[0, 0];
-            points[0, size - 1] = basis[0, 2];
-            points[size - 1, 0] = basis[2, 0];
-            points[size - 1, size - 1] = basis[2, 2];
-            
-            CalculateNormals();
-            //CreateVerticesTri(k);
-            //CreateVerticesQuad(k);
+            if (uMax == 1 && vMax == 1f)
+            {
+                points[0, 0] = basis[0, 0];
+                points[0, sizeM - 1] = basis[0, 2];
+                points[sizeN - 1, 0] = basis[2, 0];
+                points[sizeN - 1, sizeM - 1] = basis[2, 2];
+            }
+
+            CalculateNormals(points);
+
+            return points;
         }
 
-        public void CreateVerticesTri(int size)
+        public void AddTexture(Vector2 start, Vector2 end)
         {
-            vertices = new float[size * size * 3 * 2 * 2 * 8];
+            CreateVerticesTriTexture(points);
+        }
+
+        public static float[] CreateVerticesTri(Vertex[,] points)
+        {
+            int sizeN = points.GetLength(0) - 1;
+            int sizeM = points.GetLength(1) - 1;
+            var vertices = new float[sizeN * sizeM * 3 * 2 * 2 * 8];
             int idx = 0;
 
             List<float[]> textCoord = new List<float[]>();
@@ -102,14 +122,19 @@ namespace GraphicsLibrary
             textCoord.Add(new []{1f, 1f}); //v2
             textCoord.Add(new []{1f, 0f}); //v3
             
-            for (int i = 0; i < size; i++)
+            for (int i = 0; i < sizeN; i++)
             {
-                for (int j = 0; j < size; j++)
+                for (int j = 0; j < sizeM; j++)
                 {
                     Vertex v0 = points[i, j];
                     Vertex v1 = points[i, j + 1];
                     Vertex v2 = points[i + 1, j + 1];
                     Vertex v3 = points[i + 1, j];
+
+                    if (v0 == null || v1 == null || v2 == null || v3 == null)
+                    {
+                        continue;
+                    }
 
                     List<Vertex> quadPlane = new List<Vertex>();
                     
@@ -136,7 +161,6 @@ namespace GraphicsLibrary
                         vertices[idx + 4] = normal.Y;
                         vertices[idx + 5] = normal.Z;
 
-                        //todo fix texture
                         vertices[idx + 6] = textCoord[k][0];
                         vertices[idx + 7] = textCoord[k][1];
 
@@ -144,8 +168,97 @@ namespace GraphicsLibrary
                     }
                 }
             }
-            
+
+            return vertices;
             //Console.WriteLine("Size " + size + " Idx " + idx);
+        }
+        
+        public static float[] CreateVerticesTriTexture(Vertex[,] points)
+        {
+            int sizeN = points.GetLength(0);
+            int sizeM = points.GetLength(1);
+            var vertices = new float[sizeN * sizeM * 3 * 2 * 2 * 8];
+            int idx = 0;
+
+            Vector2 start = Vector2.Zero;
+            Vector2 end = Vector2.One;
+
+            Vector2 section = end - start;
+            section.X /= (sizeN - 1);
+            section.Y /= (sizeM - 1);
+
+            Vector2 current = new Vector2(start.X, start.Y);
+            
+            for (int i = 0; i < sizeN - 1; i++)
+            {
+                for (int j = 0; j < sizeM - 1; j++)
+                {
+                    Vertex v0 = points[i, j];
+                    Vertex v1 = points[i, j + 1];
+                    Vertex v2 = points[i + 1, j + 1];
+                    Vertex v3 = points[i + 1, j];
+
+                    List<Vertex> quadPlane = new List<Vertex>();
+                    
+                    quadPlane.Add(v0);
+                    quadPlane.Add(v1);
+                    quadPlane.Add(v2);
+                    
+                    quadPlane.Add(v0);
+                    quadPlane.Add(v2);
+                    quadPlane.Add(v3);
+
+                    List<Vector2> textCoord = new List<Vector2>();
+                    //Vector2 s = start + section * i * j;
+                    //Vector2 e = start + section * (i + 1) * (j + 1); //the problem - h
+
+                    var next = new Vector2(current.X, current.Y);
+                    //next.X = current.X + section.X;
+                    next = current + section;
+                    
+                    textCoord.Add(current); //v0
+                    textCoord.Add(new Vector2(current.X, next.Y)); //v1
+                    textCoord.Add(next); //v2
+
+                    textCoord.Add(current); //v0
+                    textCoord.Add(next); //v2
+                    textCoord.Add(new Vector2(next.X, current.Y)); //v3
+                    
+                    if (v0 == null || v1 == null || v2 == null || v3 == null)
+                    {
+                        continue;
+                    }
+
+                    for (var k = 0; k < quadPlane.Count; k++)
+                    {
+                        var pt = quadPlane[k];
+                        //point position
+                        vertices[idx] = pt.x;
+                        vertices[idx + 1] = pt.y;
+                        vertices[idx + 2] = pt.z;
+
+                        //normal
+                        //var normal = normalsVertex[pt];
+                        var normal = pt.normal;
+                        vertices[idx + 3] = normal.X;
+                        vertices[idx + 4] = normal.Y;
+                        vertices[idx + 5] = normal.Z;
+
+                        vertices[idx + 6] = textCoord[k].X;
+                        vertices[idx + 7] = textCoord[k].Y;
+
+                        idx += 8;
+
+                        pt.textCoord = textCoord[k];
+                    }
+
+                    current.Y += section.Y;
+                }
+
+                current.X += section.X;
+            }
+            
+            return vertices;
         }
         
         public void CreateVerticesQuad(int size)
@@ -184,7 +297,8 @@ namespace GraphicsLibrary
                         vertices[idx + 2] = pt.z;
 
                         //normal
-                        var normal = normalsVertex[pt];
+                        //var normal = normalsVertex[pt];
+                        var normal = pt.normal;
                         vertices[idx + 3] = normal.X;
                         vertices[idx + 4] = normal.Y;
                         vertices[idx + 5] = normal.Z;
@@ -203,7 +317,8 @@ namespace GraphicsLibrary
 
         public float[] GetVertices()
         {
-            CreateVerticesTri(points.GetLength(0) - 1);
+            vertices = CreateVerticesTri(points);
+            //CreateVerticesTriTexture(points.GetLength(0) - 1, new Vector2(0.5f, 0.5f), Vector2.One);
             
             return vertices.ToArray();
         }
@@ -258,13 +373,18 @@ namespace GraphicsLibrary
             return (Vertex)res;
         }
         
-        private void CalculateNormals()
+        private static void CalculateNormals(Vertex[,] points)
         {
-            normals.Clear();
-            normalsVertex.Clear();
+            var normals = new Dictionary<Vertex, List<Vector3>>();
+            var normalsVertex = new Dictionary<Vertex, Vector3>();
             
             foreach (var v in points)
             {
+                if (v == null)
+                {
+                    continue;
+                }
+                
                 normals.TryAdd(v, new List<Vector3>());
             }
 
@@ -279,6 +399,11 @@ namespace GraphicsLibrary
                     Vertex b = points[i, j + 1];
                     Vertex c = points[i + 1, j + 1];
                     Vertex d = points[i + 1, j];
+
+                    if (a == null || b == null || c == null || d == null)
+                    {
+                        continue;
+                    }
                 
                     var dir1 = Vector3.Cross((Vector3)(a - b), (Vector3)(c - b));
                     var norm1 = Vector3.Normalize(dir1);

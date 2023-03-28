@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using OpenTK.Mathematics;
 
 namespace GraphicsLibrary
@@ -109,6 +111,32 @@ namespace GraphicsLibrary
                 var vert = portion.GetVertices();
                 vertices.AddRange(vert);
             }
+            
+            return vertices.ToArray();
+        }
+
+        public void AddTexture(Vector2 start, Vector2 end)
+        {
+            Vector2 section = (end - start) / portions.Count;
+
+            for (int i = 0; i < portions.Count; i++)
+            {
+                var portion = portions[i];
+                portion.AddTexture(start + (i * section), start + ((i + 1) * section));
+            }
+        }
+        
+        public float[] GetFraction(float fr = 0.5f)
+        {
+            List<float> vertices = new List<float>();
+
+            float v = portions.Count * fr;
+            
+            var portion = portions.ElementAt(1);
+            var points = portion.CalculatePoints(portion.planesCount, 1, v);
+            
+            //vertices.AddRange(BezierPortion.CreateVerticesTri(points));
+            vertices.AddRange(BezierPortion.CreateVerticesTriTexture(points));
             
             return vertices.ToArray();
         }

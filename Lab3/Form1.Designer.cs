@@ -284,7 +284,7 @@ namespace Malko_3Dvisuals_Labs
             this.Controls.Add(this.dP);
             this.Controls.Add(this.checkBox1);
             Name = "Form1";
-            Text = "Lab3";
+            Text = "Lab4";
             
             ((System.ComponentModel.ISupportInitialize) (this.dZ)).EndInit();
             ((System.ComponentModel.ISupportInitialize) (this.dY)).EndInit();

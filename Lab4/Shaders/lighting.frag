@@ -1,12 +1,14 @@
-﻿#version 330 core
+#version 330 core
 struct Material {
+    vec3 color;
     sampler2D diffuse;
     sampler2D specular;
     float     shininess;
 };
-//This light structure is pretty much the same as the one from the last few parts of the tutorials
+
 struct Light {
     vec3 position;
+    vec3 color;
 
     vec3 ambient;
     vec3 diffuse;
@@ -32,32 +34,30 @@ in vec2 TexCoords;
 
 void main()
 {
-
-    //ambient
-    vec3 ambient = light.ambient * vec3(texture(material.diffuse, TexCoords));
+    //ambient - Ia * ka
+    vec3 ambient = light.ambient * light.color * vec3(texture(material.diffuse, TexCoords));
 
     //diffuse 
     vec3 norm = normalize(Normal);
     vec3 lightDir = normalize(light.position - FragPos);
     float diff = max(dot(norm, lightDir), 0.0);
-    vec3 diffuse = light.diffuse * diff * vec3(texture(material.diffuse, TexCoords));
+    vec3 diffuse = light.diffuse * light.color * diff * vec3(texture(material.diffuse, TexCoords));
 
     //specular
     vec3 viewDir = normalize(viewPos - FragPos);
     vec3 reflectDir = reflect(-lightDir, norm);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
-    vec3 specular = light.specular * spec * vec3(texture(material.specular, TexCoords));
-
-    //attenuation
-    //The attenuation is the term we use when talking about how dim the light gets over distance
+    vec3 specular = light.specular * light.color * spec * vec3(texture(material.specular, TexCoords));
+    
+    //attenuation - dim the light gets over distance
     float distance    = length(light.position - FragPos);
-    //This formula is the so called attenuation formula used to calculate the attenuation
     float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));
-    //To apply the attenuation simply multiply it into each of the elements
+    
+    //apply attenuation
     ambient  *= attenuation;
     diffuse  *= attenuation;
     specular *= attenuation;
 
-    vec3 result = ambient + diffuse + specular;
+    vec3 result = material.color * (ambient + diffuse + specular);
     FragColor = vec4(result, 1.0);
 }

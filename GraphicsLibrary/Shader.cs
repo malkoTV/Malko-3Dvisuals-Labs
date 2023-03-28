@@ -6,7 +6,6 @@ using OpenTK.Graphics.OpenGL;
 
 namespace GraphicsLibrary
 {
-// A simple class meant to help create shaders.
     public class Shader
     {
         public readonly int Handle;
