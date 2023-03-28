@@ -4,7 +4,7 @@ using OpenTK.Mathematics;
 
 namespace GraphicsLibrary
 {
-    public class CubeMesh : Mesh
+    public class CubeMesh : BezierPortion
     {
         public CubeMesh()
         {
@@ -27,7 +27,7 @@ namespace GraphicsLibrary
             CreatePlanes(2);
         }
         
-        public override void Draw(bool normals = false, bool points = false, Shader shader = null)
+        public override void Draw(bool normals = false, bool points = false)
         {
             base.Draw(normals, points);
             /*

@@ -5,4 +5,6 @@
   &lt;Assembly Path="C:\Users\1\.nuget\packages\opentk.winforms\4.0.0-pre.5\lib\netcoreapp3.1\OpenTK.WinForms.dll" /&gt;&#xD;
   &lt;Assembly Path="C:\Users\1\.nuget\packages\opentk.windowing.graphicslibraryframework\4.7.4\lib\netcoreapp3.1\OpenTK.Windowing.GraphicsLibraryFramework.dll" /&gt;&#xD;
   &lt;Assembly Path="C:\Users\1\.nuget\packages\opentk.windowing.desktop\4.7.4\lib\netcoreapp3.1\OpenTK.Windowing.Desktop.dll" /&gt;&#xD;
-&lt;/AssemblyExplorer&gt;</s:String></wpf:ResourceDictionary>
+&lt;/AssemblyExplorer&gt;</s:String>
+	
+	</wpf:ResourceDictionary>

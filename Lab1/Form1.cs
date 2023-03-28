@@ -25,7 +25,7 @@ namespace Malko_3Dvisuals_Labs
 
         private void Initialize()
         {
-            Mesh.Initialize();
+            BezierPortion.Initialize();
 
             axes = new Axes();
 
@@ -43,8 +43,8 @@ namespace Malko_3Dvisuals_Labs
             verticesA[2, 1] = new Vertex(4.0f, 2.5f, 2.5f); // a21
             verticesA[2, 2] = new Vertex(4.0f, 2.5f, 0.0f); // a22
 
-            Mesh meshA = new Mesh(verticesA);
-            Mesh meshA1 = meshA.Copy();
+            BezierPortion meshA = new BezierPortion(verticesA);
+            BezierPortion meshA1 = meshA.Copy();
             meshA1.Mirror(new Vector3(0, 1, 0));
 
             Vertex[,] verticesB = new Vertex[3, 3];
@@ -58,18 +58,18 @@ namespace Malko_3Dvisuals_Labs
             verticesB[1, 2] = new Vertex(10.0f, 1.5f, 0.0f);// b12
 
             verticesB[2, 0] = new Vertex(11.0f, 0.0f, 0.0f);// b20
-            verticesB[2, 1] = verticesB[2, 0].Copy(); // b21
-            verticesB[2, 2] = verticesB[2, 0].Copy(); // b22
+            verticesB[2, 1] = new Vertex(11.0f, 0.01f, 0.01f);// b21
+            verticesB[2, 2] = new Vertex(11.0f, 0.02f, 0.02f); // b22
 
-            Mesh meshB = new Mesh(verticesB);
-            Mesh meshB1 = meshB.Copy();
+            BezierPortion meshB = new BezierPortion(verticesB);
+            BezierPortion meshB1 = meshB.Copy();
             meshB1.Mirror(new Vector3(0, 1, 0));
 
             model = new Model();
-            model.AddMesh(meshA);
-            model.AddMesh(meshA1);
-            model.AddMesh(meshB);
-            model.AddMesh(meshB1);
+            model.AddPortion(meshA);
+            model.AddPortion(meshA1);
+            model.AddPortion(meshB);
+            model.AddPortion(meshB1);
         }
 
         private void glControl_Load(object? sender, EventArgs e)
@@ -91,6 +91,8 @@ namespace Malko_3Dvisuals_Labs
 
             // Ensure that the viewport and projection matrix are set correctly initially.
             glControl_Resize(glControl, EventArgs.Empty);
+            
+            Lighting();
         }
 
         private void glControl_Resize(object? sender, EventArgs e)
@@ -117,6 +119,18 @@ namespace Malko_3Dvisuals_Labs
             Render();
         }
 
+        private void Lighting()
+        {
+            GL.Enable(EnableCap.Lighting);
+            GL.Enable(EnableCap.ColorMaterial);
+            
+            GL.Light(LightName.Light0, LightParameter.Position, new []{20, 20, 30});
+            GL.Light(LightName.Light0, LightParameter.Diffuse, new []{0.5f, 0.5f, 0.5f});
+            GL.Light(LightName.Light0, LightParameter.Ambient, new []{0f, 0, 0.2f});
+            
+            GL.Enable(EnableCap.Light0);
+        }
+        
         private void Render()
         {
             glControl.MakeCurrent();
@@ -125,13 +139,15 @@ namespace Malko_3Dvisuals_Labs
 
             GL.Enable(EnableCap.DepthTest);
             GL.DepthFunc(DepthFunction.Less);
+            
+            Lighting();
 
             Matrix4 lookat = Matrix4.LookAt(5, 5, 5, 0, 0, 0, 0, 0, 1);
             GL.MatrixMode(MatrixMode.Modelview);
             GL.LoadMatrix(ref lookat);
 
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
-
+            
             axes.Draw();
             model.Draw(normals);
 

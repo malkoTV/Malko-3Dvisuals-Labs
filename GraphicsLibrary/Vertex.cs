@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 
@@ -8,7 +9,8 @@ namespace GraphicsLibrary
     {
         private float[] coordinates = new float[4];
         public Color4 color;
-        public Vector3 normal;
+        public Vector3 normal = Vector3.Zero;
+        public List<BezierPortion> meshes = new List<BezierPortion>();
 
         public float x
         {
@@ -125,12 +127,23 @@ namespace GraphicsLibrary
             NormalizeByW();
         }
 
+        public void AddNormal(Vector3 norm)
+        {
+            normal += norm;
+            normal.Normalize();
+        }
+        
         private void NormalizeByW()
         {
             x /= (w == 0 ? 1 : w);
             y /= (w == 0 ? 1 : w);
             z /= (w == 0 ? 1 : w);
             w = 1;
+        }
+
+        public void Merge(Vertex other)
+        {
+            AddNormal(other.normal);
         }
 
         public static explicit operator Vertex(Vector3 a)

@@ -1,388 +1,116 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
-using OpenTK.Graphics.OpenGL;
+﻿using System.Collections.Generic;
 using OpenTK.Mathematics;
 
 namespace GraphicsLibrary
 {
     public class Mesh
     {
-        public static List<Color4> colors = new List<Color4>();
+        private List<BezierPortion> portions = new List<BezierPortion>();
 
-        private int rank = 3;
-        public Vertex[,] basis;
-        public Dictionary<Vertex, List<Vector3>> normals = new Dictionary<Vertex, List<Vector3>>();
-        public Dictionary<Vertex, Vector3> normalsVertex = new Dictionary<Vertex, Vector3>();
+        private HashSet<Vertex> points;
         
-        private int planesCount;
-        public Vertex[,] points;
-
-        public static void Initialize()
+        public Mesh(List<BezierPortion> portions)
         {
-            colors.Add(Color4.LightBlue);
-            colors.Add(Color4.LightSkyBlue);
-            colors.Add(Color4.LightYellow);
-            colors.Add(Color4.Beige);
-            colors.Add(Color4.LightGray);
-            colors.Add(Color4.LightCyan);
-        }
-
-        public Mesh()
-        {
-            basis = new Vertex[rank, rank];
-        }
-
-        public Mesh(Vertex[,] basis)
-        {
-            this.basis = basis;
-            rank = basis.GetLength(0);
             
-            CreatePlanes();
         }
 
-        public Vector3[,] GetPoints()
+        public Mesh(BezierPortion a)
         {
-            Vector3[,] result = new Vector3[rank, rank];
-
-            for (int i = 0; i < rank; i++)
-            {
-                for (int j = 0; j < rank; j++)
-                {
-                    result[i, j] = (Vector3) points[i, j];
-                }
-            }
-
-            return result;
-        }
-
-        public Vector3[,] GetIndices()
-        {
-            Vector3[,] indices = new Vector3[rank, rank];
-
-            int N = rank * rank;
-            
-            int[,] result = new int[N,3];
-            int k = 0;
-
-            for (int i = 0; i < rank - 1; i++)
-            {
-                for (int j = 0; j < rank - 1; j++)
-                {
-                    /*
-                    Vertex v0 = points[i, j];
-                    Vertex v1 = points[i, j + 1];
-                    Vertex v2 = points[i + 1, j + 1];
-                    Vertex v3 = points[i + 1, j];*/
-
-                    result[k, 0] = i + j + N;
-                    result[k, 1] = i + (j + 1) + N;
-                    result[k, 2] = (i + 1) + j + N;
-                    k++;
-                    
-                    result[k, 0] = (i + 1) + (j + 1) + N;
-                    result[k, 1] = i + (j + 1) + N;
-                    result[k, 2] = (i + 1) + j + N;
-                    k++;
-                }
-            }
-
-            return indices;
+            portions.Add(a);
         }
         
-        public void CreatePlanes(int k = 2)
+        public Mesh(BezierPortion a, BezierPortion b)
         {
-            if (k < 2)
-            {
-                points = new Vertex[0, 0];
-                return;
-            }
-            
-            planesCount = k;
-
-            int size = k + 1;
-            points = new Vertex[size, size];
-
-            float eps = 1f / k;
-                
-            int n = 0;
-                
-            for (float i = 0; i < 1f + eps && n < size; i += eps)
-            {
-                int m = 0;
-                for (float j = 0; j < 1f + eps && m < size; j += eps)
-                {
-                    points[n, m] = BezierFormula(i, j);
-                    m++;
-                }
-                n++;
-            }
-            
-            CalculateNormals();
+            portions.Add(a);
+            portions.Add(b);
         }
 
-        private Vertex BezierFormula(float u, float v)
+        public void Draw(bool normals = false, bool points = false)
         {
-            Matrix3 basisX = new Matrix3(
-                new Vector3(basis[0,0].x, basis[0,1].x, basis[0,2].x),
-                new Vector3(basis[1,0].x, basis[1,1].x, basis[1,2].x),
-                new Vector3(basis[2,0].x, basis[2,1].x, basis[2,2].x)
-            );
-            
-            Matrix3 basisY = new Matrix3(
-                new Vector3(basis[0,0].y, basis[0,1].y, basis[0,2].y),
-                new Vector3(basis[1,0].y, basis[1,1].y, basis[1,2].y),
-                new Vector3(basis[2,0].y, basis[2,1].y, basis[2,2].y)
-            );
-            
-            Matrix3 basisZ = new Matrix3(
-                new Vector3(basis[0,0].z, basis[0,1].z, basis[0,2].z),
-                new Vector3(basis[1,0].z, basis[1,1].z, basis[1,2].z),
-                new Vector3(basis[2,0].z, basis[2,1].z, basis[2,2].z)
-            );
+            foreach (var portion in portions)
+            {
+                portion.Draw(normals, points);
+            }
+        }
 
-            Matrix3 first = new Matrix3(
-                new Vector3((float) Math.Pow(1f - u, 2f),
-                    2f * u * (1f - u), 
-                    (float) Math.Pow(u, 2f)),
-                Vector3.Zero, 
-                Vector3.Zero
-                );
-            
-            Matrix3 second = new Matrix3(
-                new Vector3((float) Math.Pow(1f - v, 2f), 0, 0),
-                new Vector3(2f * (1f - v) * v, 0, 0),
-                new Vector3((float) Math.Pow(v, 2f), 0, 0)
-                );
-
-            basisX = first * basisX;
-            basisY = first * basisY;
-            basisZ = first * basisZ;
-
-            basisX = basisX * second;
-            basisY = basisY * second;
-            basisZ = basisZ * second;
-
-            Vector3 res = new Vector3();
-            res.X = basisX.M11;
-            res.Y = basisY.M11;
-            res.Z = basisZ.M11;
-            
-            return (Vertex)res;
+        public void DrawNormals()
+        {
+            foreach (var portion in portions)
+            {
+                portion.DrawNormals();
+            }
         }
         
-        private void CalculateNormals()
-        {
-            normals.Clear();
-            normalsVertex.Clear();
-            
-            foreach (var v in points)
-            {
-                normals.TryAdd(v, new List<Vector3>());
-            }
-
-            int n = points.GetLength(0);
-            int m = points.GetLength(1);
-            
-            for (var i = 0; i < n - 1; i++)
-            {
-                for (int j = 0; j < m - 1; j++)
-                {
-                    Vertex a = points[i, j];
-                    Vertex b = points[i, j + 1];
-                    Vertex c = points[i + 1, j + 1];
-                    Vertex d = points[i + 1, j];
-                
-                    var dir1 = Vector3.Cross((Vector3)(a - b), (Vector3)(c - b));
-                    var norm1 = Vector3.Normalize(dir1);
-                
-                    var dir2 = Vector3.Cross((Vector3)(c - d), (Vector3)(a - d));
-                    var norm2 = Vector3.Normalize(dir2);
-
-                    var norm = (norm1 + norm2) / 2.0f;
-
-                    List<Vertex> vs = new List<Vertex>();
-                    vs.Add(a);
-                    vs.Add(b);
-                    vs.Add(c);
-                    vs.Add(d);
-
-                    foreach (var v in vs)
-                    {
-                        normals[v].Add(norm);
-                    }
-                }
-            }
-
-            foreach (var pair in normals)
-            {
-                Vector3 sum = Vector3.Zero;
-                
-                foreach (var v in pair.Value)
-                {
-                    sum += v;
-                }
-
-                Vector3 avg = sum / pair.Value.Count;
-                normalsVertex.Add(pair.Key, avg);
-                pair.Key.normal = avg;
-            }
-        }
-
         public void EuclidShift(float n, float m, float k)
         {
-            foreach (var vertex in basis)
+            foreach (var pt in points)
             {
-                vertex.EuclidShift(n, m, k);
+                pt.EuclidShift(n, m, k);
             }
-            
-            CreatePlanes(planesCount);
         }
 
         public void EuclidRotate(float angleX, float angleY, float angleZ)
         {
-            foreach (var vertex in basis)
-            {
-                vertex.EuclidRotate(angleX, angleY, angleZ);
-            }
-            
-            CreatePlanes(planesCount);
-        }
-        
-        public virtual void Draw(bool normals = false, bool points = false, Shader shader = null)
-        {
-            //DrawSolid();
-            if(normals) DrawNormals();
-            if (points)
-            {
-                DrawPoints();
-            }
-            else
-            {
-                DrawPlanes(shader);
-            }
-        }
-
-        protected void DrawPlanes(Shader shader)
-        {
-            GL.Begin(PrimitiveType.Quads);
-
-            int n = points.GetLength(0);
-            int m = points.GetLength(1);
-
-            for (int i = 0; i < n - 1; i++)
-            {
-                for (int j = 0; j < m - 1; j++)
-                {
-                    Vertex v0 = points[i, j];
-                    Vertex v1 = points[i, j + 1];
-                    Vertex v2 = points[i + 1, j + 1];
-                    Vertex v3 = points[i + 1, j];
-                    
-                    //GL.Color4(colors[Model.colorIdx % colors.Count]);
-                    //Model.colorIdx++;
-                    GL.Color4(Color.Lavender);
-
-                    Vector3 avgNormal = (v0.normal + v1.normal)
-                                  + (v2.normal + v3.normal)
-                                  / 4f;
-
-                    Matrix4 matrix4 = new Matrix4();
-                    matrix4.Column0 = new Vector4(v0.x, v0.y, v0.z, v0.w);
-                    matrix4.Column1 = new Vector4(v1.x, v1.y, v1.z, v1.w);
-                    matrix4.Column2 = new Vector4(v2.x, v2.y, v2.z, v2.w);
-                    matrix4.Column3 = new Vector4(v3.x, v3.y, v3.z, v3.w);
-                    
-                    GL.Normal3(avgNormal);
-                    
-                    GL.Vertex3(v0.x, v0.y, v0.z);
-                    GL.Vertex3(v1.x, v1.y, v1.z);
-                    GL.Vertex3(v2.x, v2.y, v2.z);
-                    GL.Vertex3(v3.x, v3.y, v3.z);
-                }
-            }
-
-            GL.End();
-        }
-
-        protected void DrawNormals()
-        {
-            GL.Begin(PrimitiveType.Lines);
-            GL.Color4(Color4.LightCoral);
-
-            float length = 1f;
-
-            foreach (var pair in normalsVertex)
-            {
-                var v = pair.Key;
-                var n = normalsVertex[v];
-                
-                //second point of our line representing the normal direction
-                var v2x = v.x + n.X * length;
-                var v2y = v.y + n.Y * length;
-                var v2z = v.z + n.Z * length;
-                
-                GL.Vertex3(v.x, v.y, v.z);
-                GL.Vertex3(v2x, v2y, v2z);
-            }
-
-            GL.End();
-        }
-
-        private void DrawPoints()
-        {
-            GL.Begin(PrimitiveType.Points);
-            GL.Color4(Color4.Magenta);
-            
             foreach (var pt in points)
             {
-                GL.Vertex3(pt.x, pt.y, pt.z);
+                pt.EuclidRotate(angleX, angleY, angleZ);
+                var rotated = (Vertex) pt.normal;
+                rotated.EuclidRotate(angleX, angleY, angleZ);
+                pt.normal = (Vector3) rotated;
             }
-
-            GL.End();
         }
 
-        public void Mirror(Vector3 axes)
+        public void UpdatePlanes(int k)
         {
-            int n = rank;
-            int m = rank;
-
-            Vertex[,] nBasis = new Vertex[n, m];
-            
-            if(Math.Abs(axes.X - 1) < 0.01) { }
-            else if (Math.Abs(axes.Y - 1) < 0.01)
+            foreach (var portion in portions)
             {
-                //for y axis
-                for (int i = 0; i < n; i++)
+                portion.CreatePlanes(k);
+            }
+            
+            // gluing together an array of portions
+            for (var i = 0; i < portions.Count - 1; i++)
+            {
+                var portionA = portions[i];
+                var portionB = portions[i + 1];
+
+                int n = portionA.points.GetLength(0);
+                int m = portionA.points.GetLength(1) - 1;
+
+                for (int j = 0; j < n; j++)
                 {
-                    for (int j = 0; j < m; j++)
-                    {
-                        nBasis[i, j] = basis[i, m - j - 1];
-                        nBasis[i, j].y = -nBasis[i, j].y;
-                    }
+                    portionA.points[j, 0].Merge(
+                        portionB.points[j, m]);
+                    portionB.points[j, m] = portionA.points[j, 0];
                 }
             }
-            else if(Math.Abs(axes.Z - 1) < 0.01) { }
 
-            basis = nBasis;
+            points = new HashSet<Vertex>();
             
-            CreatePlanes(planesCount);
+            foreach (var portion in portions)
+            {
+                foreach (var v in portion.points)
+                {
+                    points.Add(v);
+                }
+                
+                foreach (var v in portion.basis)
+                {
+                    points.Add(v);
+                }
+            }
         }
-
-        public Mesh Copy()
+        
+        public float[] GetVertices()
         {
-            Vertex[,] copyBasis = new Vertex[rank, rank];
-
-            for (int i = 0; i < rank; i++)
+            List<float> vertices = new List<float>();
+            
+            foreach (var portion in portions)
             {
-                for (int j = 0; j < rank; j++)
-                {
-                    copyBasis[i, j] = basis[i, j].Copy();
-                }
+                var vert = portion.GetVertices();
+                vertices.AddRange(vert);
             }
             
-            return new Mesh(copyBasis);
+            return vertices.ToArray();
         }
     }
 }
