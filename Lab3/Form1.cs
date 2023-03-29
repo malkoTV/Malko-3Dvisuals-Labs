@@ -224,7 +224,7 @@ namespace Malko_3Dvisuals_Labs
             model.AddMesh(meshA);
             model.AddMesh(meshB);
             
-            model.UpdatePlanes(4);
+            model.UpdatePlanes(2);
             modelColor = Color4.LightBlue;
             
             model.EuclidRotate(0, 0, -90);

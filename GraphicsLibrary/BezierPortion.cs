@@ -69,7 +69,6 @@ namespace GraphicsLibrary
             int sizeN = (int)Math.Floor(uMax * k) + 1;
             int sizeM = (int)Math.Floor(vMax * k) + 1;
             
-            //todo size has to be not equal. it can be a rectangle
             var points = new Vertex[sizeN, sizeM];
 
             float eps = 1f / k;

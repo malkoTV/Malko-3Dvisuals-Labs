@@ -6,11 +6,14 @@
   &lt;Assembly Path="C:\Users\1\.nuget\packages\opentk.windowing.graphicslibraryframework\4.7.4\lib\netcoreapp3.1\OpenTK.Windowing.GraphicsLibraryFramework.dll" /&gt;&#xD;
   &lt;Assembly Path="C:\Users\1\.nuget\packages\opentk.windowing.desktop\4.7.4\lib\netcoreapp3.1\OpenTK.Windowing.Desktop.dll" /&gt;&#xD;
 &lt;/AssemblyExplorer&gt;</s:String>
+	<s:Boolean x:Key="/Default/UnloadedProject/UnloadedProjects/=45858ce9_002De068_002D427e_002D8db1_002De2284df1ffbf_0023Lab3/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/UnloadedProject/UnloadedProjects/=4f9773df_002D4734_002D48c2_002D93d7_002D483f3529a5c8_0023Lab2/@EntryIndexedValue">True</s:Boolean>
 	
 	
-	<s:Boolean x:Key="/Default/UnloadedProject/UnloadedProjects/=b5ce2170_002Da246_002D45c1_002D9fdc_002Df2a559ef375f_0023Lab1/@EntryIndexedValue">True</s:Boolean>
-	<s:Boolean x:Key="/Default/UnloadedProject/UnloadedProjects/=e3b607a8_002D91ea_002D409c_002Dabb2_002D12361f6d63fa_0023Lab4/@EntryIndexedValue">True</s:Boolean>
+	
+	
+	
+	
 	
 	
 	</wpf:ResourceDictionary>
